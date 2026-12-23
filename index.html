@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>吃子圍棋：校園貓咪地圖</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%BE%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>吃子圍棋</h1>
+    <p>校園貓咪地圖・雙人連線對戰</p>
+  </header>
+
+  <main>
+    <section id="home">
+      <div class="card">
+        <label for="nick">暱稱</label>
+        <input id="nick" maxlength="12" autocomplete="off" placeholder="例如：橘貓隊長">
+      </div>
+      <div class="card">
+        <h2>連線對戰</h2>
+        <button id="btn-host" class="primary">開房</button>
+        <div class="row">
+          <input id="code" maxlength="4" autocomplete="off" placeholder="房間代碼" aria-label="房間代碼">
+          <button id="btn-join">加入</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>單機</h2>
+        <button id="btn-local">同一台練習</button>
+      </div>
+      <details class="card">
+        <summary>遊戲規則</summary>
+        <ol>
+          <li>9×9 棋盤，下在交叉點上，黑貓先下。</li>
+          <li>相連的同色貓是一塊，上下左右相鄰的空點是牠們的「氣」；下完一子後，對方沒有氣的棋塊全部提走。</li>
+          <li>下完會讓自己那一塊沒有氣、又提不到對方的位置不能下（禁止自殺）。</li>
+          <li>先累計提掉對方 3 子的一方獲勝。</li>
+          <li>輪到的人可以按「虛手」不下；雙方連續虛手時遊戲結束，提子多的獲勝，一樣多是和局。</li>
+        </ol>
+      </details>
+    </section>
+
+    <section id="game" hidden>
+      <div id="invite" class="card" hidden>
+        <p>房間代碼</p>
+        <strong id="room-code"></strong>
+        <button id="btn-copy">複製邀請連結</button>
+        <input id="invite-link" readonly aria-label="邀請連結">
+      </div>
+
+      <div class="players">
+        <div class="player" id="p1"><svg viewBox="-50 -50 100 100" aria-hidden="true"><use href="#cat-black"/></svg><div><span class="name"></span><span class="count"></span></div></div>
+        <div class="player" id="p2"><svg viewBox="-50 -50 100 100" aria-hidden="true"><use href="#cat-white"/></svg><div><span class="name"></span><span class="count"></span></div></div>
+      </div>
+
+      <p id="status" role="status" aria-live="polite"></p>
+      <p id="notice" role="alert"></p>
+
+      <svg id="board" viewBox="0 0 900 900" aria-label="9 乘 9 棋盤">
+        <defs>
+          <g id="cat-black">
+            <path d="M-36 -10 L-34 -44 L-10 -30 Q0 -33 10 -30 L34 -44 L36 -10 Q44 8 30 26 Q16 42 0 42 Q-16 42 -30 26 Q-44 8 -36 -10Z" fill="#26232b" stroke="#fff7e6" stroke-width="3"/>
+            <ellipse cx="-14" cy="0" rx="7" ry="9" fill="#ffd54a"/><ellipse cx="14" cy="0" rx="7" ry="9" fill="#ffd54a"/>
+            <ellipse cx="-14" cy="0" rx="2" ry="8" fill="#26232b"/><ellipse cx="14" cy="0" rx="2" ry="8" fill="#26232b"/>
+            <path d="M-5 14 H5 L0 20Z" fill="#f29aa8"/>
+            <path d="M-12 20 L-34 16 M-12 25 L-32 29 M12 20 L34 16 M12 25 L32 29" stroke="#fff7e6" stroke-width="2" fill="none"/>
+          </g>
+          <g id="cat-white">
+            <path d="M-36 -10 L-34 -44 L-10 -30 Q0 -33 10 -30 L34 -44 L36 -10 Q44 8 30 26 Q16 42 0 42 Q-16 42 -30 26 Q-44 8 -36 -10Z" fill="#fffdf8" stroke="#4a4038" stroke-width="3"/>
+            <path d="M-30 -36 L-29 -22 L-18 -28Z M30 -36 L29 -22 L18 -28Z" fill="#f6b9c2"/>
+            <ellipse cx="-14" cy="0" rx="6" ry="8" fill="#2f6f9f"/><ellipse cx="14" cy="0" rx="6" ry="8" fill="#2f6f9f"/>
+            <path d="M-5 14 H5 L0 20Z" fill="#e8798c"/>
+            <path d="M-12 20 L-34 16 M-12 25 L-32 29 M12 20 L34 16 M12 25 L32 29" stroke="#4a4038" stroke-width="2" fill="none"/>
+          </g>
+        </defs>
+        <g id="map" aria-hidden="true">
+          <rect width="900" height="900" rx="20" fill="#cfe3ae"/>
+          <ellipse cx="250" cy="650" rx="150" ry="100" fill="#a9d6e5"/>
+          <rect x="560" y="560" width="270" height="180" rx="90" fill="#e8b08a"/>
+          <rect x="600" y="600" width="190" height="100" rx="50" fill="#b9d98c"/>
+          <rect x="90" y="90" width="220" height="140" rx="10" fill="#e9d3a7"/>
+          <rect x="580" y="100" width="230" height="120" rx="10" fill="#d9c3d8"/>
+          <rect x="380" y="340" width="140" height="120" rx="10" fill="#f0c9a0"/>
+          <g fill="#5f5340" font-size="30" text-anchor="middle" opacity=".7">
+            <text x="200" y="172">圖書館</text><text x="695" y="172">宿舍</text><text x="450" y="412">學餐</text>
+            <text x="250" y="662">生態池</text><text x="695" y="662">操場</text>
+          </g>
+        </g>
+        <path id="grid" fill="none" stroke="#6b5b3e" stroke-width="3"/>
+        <g id="stars" fill="#6b5b3e"></g>
+        <g id="stones"></g>
+        <g id="hits"></g>
+      </svg>
+
+      <div class="actions">
+        <button id="btn-pass">虛手</button>
+        <button id="btn-restart" class="primary" hidden>再來一局</button>
+        <button id="btn-home">回首頁</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>資通四勤 121271020 周柏睿</p>
+    <a href="https://github.com/SilenFear/capture-go" target="_blank" rel="noopener">原始碼</a>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
+  <script src="game.js"></script>
+  <script src="net.js"></script>
+  <script src="ui.js"></script>
+</body>
+</html>
